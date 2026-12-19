@@ -1,5 +1,4 @@
-import { saveSubjectsApi } from './api.js';
-import { getUserId } from './utils.js';
+import { calculateOverall } from './calculator.js';
 import { markDirty } from './sync.js';
 
 export function populateEditSubjects(subjects) {
@@ -49,7 +48,7 @@ export function addSubjectInput(value = '', id = '') {
     div.className = 'subject-input-row';
     div.innerHTML = `
         <label>Subject <span class="subject-number">${index}</span></label>
-        <input type="text" class="subject-name-input" placeholder="Subject Name" value="${value}" data-id="${id}">
+        <input type="text" class="subject-name-input" placeholder="Enter subject name" aria-label="Subject ${index}" data-id="${id}">
         <button type="button" class="delete-subject-btn" title="Delete Subject" aria-label="Delete subject">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="w-4.5 h-4.5" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
@@ -57,6 +56,7 @@ export function addSubjectInput(value = '', id = '') {
         </button>
     `;
 
+    div.querySelector('.subject-name-input').value = value;
     div.querySelector('.delete-subject-btn').addEventListener('click', async () => {
         const inputId = div.querySelector('.subject-name-input').getAttribute('data-id');
 
@@ -90,6 +90,7 @@ export function updateSubjectLabels() {
         const numberSpan = row.querySelector('.subject-number');
         if (numberSpan) {
             numberSpan.textContent = idx + 1;
+            row.querySelector('input').setAttribute('aria-label', `Subject ${idx + 1}`);
         }
     });
 }
@@ -106,37 +107,36 @@ export async function deleteAllSubjects() {
 
 function onSubjectChange() {
     const inputs = document.querySelectorAll('.subject-name-input');
+    const existing = new Map((window.latestDashboardData?.subjects ?? [])
+        .map(subject => [String(subject.subject_id), subject]));
     const subjects = [];
     inputs.forEach(input => {
-        let val = input.value.trim();
+        const name = input.value.trim();
         let id = input.getAttribute('data-id');
-        if (val) {
-            if (!id) {
-                id = `temp_${Date.now()}_${Math.random().toString(36).substring(7)}`;
-                input.setAttribute('data-id', id);
-            }
-            subjects.push({
-                id: id.startsWith('temp_') ? id : parseInt(id),
-                name: val
-            });
+        const previous = existing.get(id);
+        // Clearing a name while typing keeps its history until the row is removed.
+        if (!name) {
+            if (previous && !id.startsWith('temp_')) subjects.push(previous);
+            return;
         }
+        if (!id) {
+            id = `temp_${Date.now()}_${Math.random().toString(36).substring(7)}`;
+            input.setAttribute('data-id', id);
+        }
+        subjects.push({
+            total_classes: 0,
+            attended_classes: 0,
+            attendance_percentage: 0,
+            ...previous,
+            subject_id: id.startsWith('temp_') ? id : Number(id),
+            subject_name: name
+        });
     });
 
-    // Optimistic UI update for dashboard stats (subjects list only, no cache persistence)
-    if (window.refreshDashboard) {
-        window.refreshDashboard({
-            subjects: subjects.map(s => ({
-                subject_id: s.id,
-                subject_name: s.name,
-                total_classes: 0,
-                attended_classes: 0,
-                attendance_percentage: 0
-            })),
-            overall: null,
-            timetable: null,
-            user: null
-        }, ['subjects', 'timetable']);
-    }
+    window.refreshDashboard?.({
+        subjects,
+        overall: calculateOverall(subjects)
+    }, ['subjects', 'timetable']);
 
     markDirty('subjects');
 }

@@ -37,7 +37,7 @@ export function initCalendar() {
 
     if (prevBtn && !prevBtn.dataset.listener) {
         prevBtn.addEventListener('click', () => {
-            currentViewDate.setMonth(currentViewDate.getMonth() - 1);
+            currentViewDate.setMonth(currentViewDate.getMonth() - 1, 1);
             attendanceLogsCache = [];
             renderCalendar();
             debouncedFetchLogs();
@@ -47,7 +47,7 @@ export function initCalendar() {
 
     if (nextBtn && !nextBtn.dataset.listener) {
         nextBtn.addEventListener('click', () => {
-            currentViewDate.setMonth(currentViewDate.getMonth() + 1);
+            currentViewDate.setMonth(currentViewDate.getMonth() + 1, 1);
             attendanceLogsCache = [];
             renderCalendar();
             debouncedFetchLogs();
@@ -114,8 +114,8 @@ export function checkAndPromptStartMarker() {
     if (!startMarkerStr && !window.hasAlertedStartMarker && hasSetupSubjectsAndTimetable()) {
         setTimeout(() => {
             const freshMarker = getStartMarker();
-            if (!freshMarker && !window.hasAlertedStartMarker && hasSetupSubjectsAndTimetable()) {
-                promptForStartMarker("Welcome! You haven't set a Start Marker yet. Choose an option below to get started:");
+            if (!freshMarker && !window.hasAlertedStartMarker && !document.querySelector('dialog[open]') && hasSetupSubjectsAndTimetable()) {
+                promptForStartMarker();
                 window.hasAlertedStartMarker = true;
             }
         }, 1500);
@@ -136,11 +136,10 @@ function handleDateChange(oldMonth, oldYear) {
     if (oldMonth !== newMonth || oldYear !== newYear) {
         currentViewDate = new Date(newYear, newMonth, 1);
         attendanceLogsCache = [];
-        renderCalendar();
         debouncedFetchLogs();
-    } else {
-        renderDayAttendance();
     }
+    renderCalendar();
+    renderDayAttendance();
 }
 
 export function debouncedFetchLogs() {
@@ -232,7 +231,8 @@ export function renderCalendar() {
     for (let day = 1; day <= daysInMonth; day++) {
         const date = new Date(year, month, day);
         const dateStr = formatDate(date);
-        const dayDiv = document.createElement('div');
+        const dayDiv = document.createElement('button');
+        dayDiv.setAttribute('aria-pressed', dateStr === formatDate(selectedDate));
         dayDiv.className = 'calendar-day';
         dayDiv.textContent = day;
 
@@ -241,7 +241,7 @@ export function renderCalendar() {
         if (date.getDay() === 0) dayDiv.classList.add('sunday');
 
         const dayLogs = attendanceLogsCache.filter(l => formatDate(l.date) === dateStr);
-        const markersContainer = document.createElement('div');
+        const markersContainer = document.createElement('span');
         markersContainer.className = 'day-markers';
 
         // Pending check: if it's a previous day and has periods but NO logs for some periods
@@ -254,14 +254,12 @@ export function renderCalendar() {
 
         const dayPeriods = getPeriodsData()[date.toLocaleDateString('en-US', { weekday: 'long' })] || [];
 
-        // Build set of subject IDs from timetable periods (to distinguish timetable logs from true extra classes)
-        const timetableSubjectIds = new Set(dayPeriods.filter(p => p.name).map(p => Number(p.id)));
+        // A subject can have both a scheduled class and an extra class on the same date.
+        const hasExtra = dayLogs.some(log => !log.timetable_id && !dayPeriods.some(period =>
+            !period.timetableId && Number(period.id) === Number(log.subject_id)));
+        const hasCancelled = dayLogs.some(log => log.status === 'cancelled');
 
-        // Extra = logs without timetable_id that also don't belong to any timetable period's subject
-        let hasExtra = dayLogs.some(l => !l.timetable_id && !timetableSubjectIds.has(Number(l.subject_id)));
-        let hasCancelled = dayLogs.some(l => l.status === 'cancelled');
-
-        const hasPending = isPast && dayPeriods.some(p => {
+        const hasPending = startMarkerStr && isPast && dayPeriods.some(p => {
             if (!p.name) return false;
             if (p.timetableId) return !dayLogs.some(l => Number(l.timetable_id) === Number(p.timetableId));
             // Unsynced period: check by subject_id
@@ -277,6 +275,7 @@ export function renderCalendar() {
 
         dayDiv.appendChild(markersContainer);
 
+        const statuses = new Set(dayLogs.map(log => log.status));
         if (dayLogs.length > 0) {
             const hasAbsent = dayLogs.some(l => l.status === 'absent');
             const hasPresent = dayLogs.some(l => l.status === 'present');
@@ -289,9 +288,13 @@ export function renderCalendar() {
             else if (allPresent) dayDiv.classList.add('cal-present');
         }
 
+        dayDiv.setAttribute('aria-label', [date.toDateString(), ...statuses, hasPending && 'pending',
+            hasExtra && 'extra class', startMarkerStr === dateStr && 'start marker']
+            .filter(Boolean).join(', '));
         dayDiv.onclick = () => {
             selectedDate = new Date(year, month, day);
             renderCalendar();
+            calendarGrid.querySelector('.selected').focus({ preventScroll: true });
             renderDayAttendance();
             updateMarkerButton();
         };
@@ -310,10 +313,6 @@ export function renderDayAttendance() {
     const periodsData = getPeriodsData();
     const dayName = selectedDate.toLocaleDateString('en-US', { weekday: 'long' });
     const daySubjects = periodsData[dayName] || [];
-    if (daySubjects.length === 0) {
-        slotsWrapper.innerHTML = '<p class="empty-state">No subjects scheduled.</p>';
-        return;
-    }
     const selectedDateStr = formatDate(selectedDate);
     const claimedLogIds = new Set(); // Track logs matched to timetable periods
 
@@ -355,12 +354,13 @@ export function renderDayAttendance() {
         }
 
         slot.innerHTML = `
-            <div class="slot-content">
-                <span class="slot-subject-name">${subject.name}</span>
-                <div class="slot-status-badge status-${status}">${status}</div>
-            </div>
+            <button class="slot-content">
+                <span class="slot-subject-name"></span>
+                <span class="slot-status-badge status-${status}">${status}</span>
+            </button>
             ${overlayHtml}
         `;
+        slot.querySelector('.slot-subject-name').textContent = subject.name;
 
         if (!isBeforeStartMarker) {
             slot.querySelectorAll('.overlay-btn').forEach(btn => {
@@ -387,6 +387,9 @@ export function renderDayAttendance() {
         slotsWrapper.appendChild(slot);
     });
     renderExtraClasses(selectedDateStr, slotsWrapper, claimedLogIds);
+    if (!slotsWrapper.children.length) {
+        slotsWrapper.innerHTML = '<div class="empty-state">No classes scheduled.<p><button class="link-text" data-go="timetable">Edit timetable</button></p></div>';
+    }
 }
 
 function renderExtraClasses(selectedDateStr, slotsWrapper, claimedLogIds = new Set()) {
@@ -414,15 +417,16 @@ function renderExtraClasses(selectedDateStr, slotsWrapper, claimedLogIds = new S
             }
 
             slot.innerHTML = `
-                <div class="slot-content">
-                    <div class="extra-slot-meta">
-                        <span class="slot-subject-name">${log.subject_name}</span>
+                <button class="slot-content">
+                    <span class="extra-slot-meta">
+                        <span class="slot-subject-name"></span>
                         <span class="extra-class-label">Extra Class</span>
-                    </div>
-                    <div class="slot-status-badge status-${log.status}">${log.status}</div>
-                </div>
+                    </span>
+                    <span class="slot-status-badge status-${log.status}">${log.status}</span>
+                </button>
                 ${overlayHtml}
             `;
+            slot.querySelector('.slot-subject-name').textContent = log.subject_name;
 
             if (!isBeforeStartMarker) {
                 slot.querySelectorAll('.overlay-btn').forEach(btn => {
@@ -588,6 +592,10 @@ export function openExtraClassModal() {
     const modal = document.getElementById('extraClassModal');
     const select = document.getElementById('extra-subject-select');
     if (!modal || !select) return;
+    if (!window.cachedSubjects?.length) {
+        window.customAlert('Add a subject before logging an extra class.', 'No subjects yet');
+        return;
+    }
     select.innerHTML = '<option value="">Select a subject</option>';
     (window.cachedSubjects || []).forEach(s => {
         const opt = document.createElement('option');
@@ -595,21 +603,11 @@ export function openExtraClassModal() {
         opt.textContent = s.name;
         select.appendChild(opt);
     });
-    modal.style.display = 'flex';
-    // Small timeout to allow display:flex to apply before adding opacity transition
-    setTimeout(() => {
-        modal.classList.add('active');
-    }, 10);
+    modal.showModal();
 }
 
 export function closeExtraClassModal() {
-    const modal = document.getElementById('extraClassModal');
-    if (modal) {
-        modal.classList.remove('active');
-        setTimeout(() => {
-            modal.style.display = 'none';
-        }, 300); // Wait for transition
-    }
+    document.getElementById('extraClassModal').close();
 }
 
 export async function saveExtraClass() {
@@ -619,7 +617,10 @@ export async function saveExtraClass() {
     const subjectId = select.value;
     const subjectName = select.options[select.selectedIndex].text;
     const status = statusSelect.value;
-    if (!subjectId) return;
+    if (!subjectId) {
+        select.focus();
+        return;
+    }
     await markAttendance(subjectName, status, null, null, subjectId, null, true);
     closeExtraClassModal();
 }
@@ -662,88 +663,19 @@ export function updateMarkerButton() {
     if (!btn) return;
     const currentMarker = getStartMarker();
 
-    if (currentMarker) {
-        btn.textContent = `Remove Marker (${currentMarker})`;
-        btn.className = 'bulk-btn btn-cancelled-mini'; // Use existing red button style
-        btn.style.background = '#94a3b8'; // Make it grey when already added
-        btn.style.color = '#fff';
-    } else {
-        btn.textContent = 'Set Start Marker Here';
-        btn.className = 'bulk-btn btn-present-mini'; // Green base
-        btn.style.background = 'linear-gradient(135deg, #3b82f6, #8b5cf6)'; // Vibrant gradient
-        btn.style.color = '#fff';
-    }
+    btn.textContent = currentMarker ? `Remove start marker (${currentMarker})` : 'Set start marker here';
 }
 
-export async function promptForStartMarker(customMessage = 'Please set a Start Marker first.') {
-    if (window.customConfirm) {
-        // Change the options so humans don't have to read long texts:
-        // Option 1 (Cancel/First): "How to Set"
-        // Option 2 (Proceed/Second): "Set Marker"
-        const action = await window.customConfirm(
-            customMessage,
-            'Action Required',
-            'warning',
-            'How to Set',
-            'Set Marker'
-        );
-
-        if (action === false) {
-            // "How to Set" option clicked: Open the How to Use guide and scroll to it with a violet glow!
-            const helpLink = document.querySelector('a[data-section="help-section"]');
-            if (window.showSection) window.showSection('help-section', helpLink);
-
-            // Wait for section to activate, then scroll & glow the block
-            setTimeout(() => {
-                const el = document.getElementById('help-attendance');
-                if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    el.style.transition = 'all 0.5s ease';
-                    el.style.boxShadow = '0 0 30px rgba(139, 92, 246, 0.9)';
-                    el.style.borderColor = 'rgba(139, 92, 246, 1)';
-                    setTimeout(() => {
-                        el.style.boxShadow = '';
-                        el.style.borderColor = '';
-                    }, 2000);
-                }
-            }, 250);
-            return;
-        } else {
-            // "Set Marker" option clicked: Navigate to attendance and scroll to the blue button with a blue glow!
-            const attLink = document.querySelector('a[data-section="attendance-section"]');
-            if (window.showSection) window.showSection('attendance-section', attLink);
-
-            setTimeout(() => {
-                const btn = document.getElementById('toggleMarkerBtn');
-                if (btn) {
-                    btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    btn.style.transition = 'all 0.4s ease';
-                    btn.style.boxShadow = '0 0 35px rgba(59, 130, 246, 0.9)';
-                    btn.style.transform = 'scale(1.06)';
-                    setTimeout(() => {
-                        btn.style.boxShadow = '';
-                        btn.style.transform = '';
-                    }, 1500);
-                }
-            }, 250);
-        }
-    } else if (window.customAlert) {
-        await window.customAlert(customMessage, 'Action Required', 'warning');
-
-        // Default to navigating to the attendance section and highlighting the marker button
-        const attLink = document.querySelector('a[data-section="attendance-section"]');
-        if (window.showSection) window.showSection('attendance-section', attLink);
-
-        // Wait a tiny bit for the UI to show
-        setTimeout(() => {
-            const btn = document.getElementById('toggleMarkerBtn');
-            if (btn) {
-                btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                btn.classList.add('glow-animation');
-                setTimeout(() => btn.classList.remove('glow-animation'), 1000);
-            }
-        }, 150);
-    }
+export async function promptForStartMarker(customMessage = 'Choose when to start tracking attendance.') {
+    const proceed = await window.customConfirm(customMessage, 'Set a start marker', 'info', 'Read guide', 'Choose date');
+    if (proceed === null) return;
+    if (!proceed) return window.openHelp('attendance');
+    if (!await window.showSection('attendance-section')) return;
+    const button = document.getElementById('toggleMarkerBtn');
+    button.scrollIntoView({ block: 'center' });
+    button.focus();
+    button.classList.add('highlight-help');
+    setTimeout(() => button.classList.remove('highlight-help'), 2000);
 }
 
 export function getOldestPendingDate() {

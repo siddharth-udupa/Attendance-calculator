@@ -18,94 +18,41 @@
         return SVG_ICONS.info;
     }
 
-    // Create modal HTML structure
-    const modalHtml = `
-        <div id="custom-modal-backdrop" class="modal-backdrop">
-            <div class="custom-modal">
-                <span id="custom-modal-icon" class="modal-icon">${SVG_ICONS.info}</span>
-                <h3 id="custom-modal-title" class="modal-title">Notification</h3>
-                <p id="custom-modal-message" class="modal-message">This is a message.</p>
-                <div id="custom-modal-buttons" class="modal-buttons">
-                    <button id="custom-modal-ok" class="modal-btn modal-btn-primary">OK</button>
-                </div>
-            </div>
-        </div>
-    `;
+    function showDialog(message, title, icon, cancelLabel, proceedLabel) {
+        const dialog = document.createElement('dialog');
+        dialog.className = 'custom-modal';
+        dialog.setAttribute('aria-label', title);
+        dialog.innerHTML = `
+            <span class="modal-icon" aria-hidden="true">${resolveIcon(icon)}</span>
+            <h3 class="modal-title"></h3>
+            <p class="modal-message"></p>
+            <form method="dialog" class="modal-buttons">
+                ${cancelLabel ? '<button value="cancel" class="modal-btn modal-btn-secondary"></button>' : ''}
+                <button value="proceed" class="modal-btn"></button>
+            </form>`;
+        dialog.querySelector('h3').textContent = title;
+        dialog.querySelector('p').textContent = message;
+        if (cancelLabel) dialog.querySelector('[value=cancel]').textContent = cancelLabel;
+        const proceed = dialog.querySelector('[value=proceed]');
+        const destructive = /delete|clear|discard/i.test(title + proceedLabel);
+        proceed.classList.add(destructive ? 'modal-btn-danger' : 'modal-btn-primary');
+        proceed.textContent = proceedLabel;
+        document.body.appendChild(dialog);
 
-    // Inject into body when DOM is ready
-    function injectModal() {
-        if (!document.getElementById('custom-modal-backdrop')) {
-            document.body.insertAdjacentHTML('beforeend', modalHtml);
-        }
+        return new Promise(resolve => {
+            dialog.onclose = () => {
+                dialog.remove();
+                resolve(dialog.returnValue ? dialog.returnValue === 'proceed' : null);
+            };
+            dialog.showModal();
+        });
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', injectModal);
-    } else {
-        injectModal();
-    }
+    window.customAlert = (message, title = 'Notification', icon = 'info') =>
+        showDialog(message, title, icon, null, 'OK');
 
-    window.customAlert = function (message, title = 'Notification', icon = 'info') {
-        return new Promise((resolve) => {
-            const backdrop = document.getElementById('custom-modal-backdrop');
-            const titleEl = document.getElementById('custom-modal-title');
-            const messageEl = document.getElementById('custom-modal-message');
-            const iconEl = document.getElementById('custom-modal-icon');
-            const buttonsContainer = document.getElementById('custom-modal-buttons');
-
-            titleEl.textContent = title;
-            messageEl.textContent = message;
-            iconEl.innerHTML = resolveIcon(icon);
-
-            buttonsContainer.innerHTML = `
-                <button class="modal-btn modal-btn-primary">OK</button>
-            `;
-
-            const okBtn = buttonsContainer.querySelector('button');
-            okBtn.onclick = () => {
-                backdrop.classList.remove('active');
-                resolve();
-            };
-
-            backdrop.classList.add('active');
-        });
-    };
-
-    window.customConfirm = function (message, title = 'Confirm Action', icon = 'warning', cancelLabel = 'Cancel', proceedLabel = 'Proceed') {
-        return new Promise((resolve) => {
-            const backdrop = document.getElementById('custom-modal-backdrop');
-            const titleEl = document.getElementById('custom-modal-title');
-            const messageEl = document.getElementById('custom-modal-message');
-            const iconEl = document.getElementById('custom-modal-icon');
-            const buttonsContainer = document.getElementById('custom-modal-buttons');
-
-            titleEl.textContent = title;
-            messageEl.textContent = message;
-            iconEl.innerHTML = resolveIcon(icon);
-
-            const isDanger = title.toLowerCase().includes('delete') || title.toLowerCase().includes('clear') || title.toLowerCase().includes('discard');
-            const btnClass = isDanger ? 'modal-btn-danger' : 'modal-btn-primary';
-
-            buttonsContainer.innerHTML = `
-                <button class="modal-btn modal-btn-secondary">${cancelLabel}</button>
-                <button class="modal-btn ${btnClass}">${proceedLabel}</button>
-            `;
-
-            const [cancelBtn, proceedBtn] = buttonsContainer.querySelectorAll('button');
-
-            cancelBtn.onclick = () => {
-                backdrop.classList.remove('active');
-                resolve(false);
-            };
-
-            proceedBtn.onclick = () => {
-                backdrop.classList.remove('active');
-                resolve(true);
-            };
-
-            backdrop.classList.add('active');
-        });
-    };
+    window.customConfirm = (message, title = 'Confirm action', icon = 'warning', cancelLabel = 'Cancel', proceedLabel = 'Proceed') =>
+        showDialog(message, title, icon, cancelLabel, proceedLabel);
 
     // Override window.alert with SVG icon support
     window.alert = function (message) {

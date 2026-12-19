@@ -1,0 +1,63 @@
+<svg viewBox="0 0 600 455" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#101936" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <g id="ring">
+      <circle cx="0" cy="0" r="11" fill="#101936"/>
+      <rect x="-7" y="-40" width="14" height="44" rx="7" fill="white" stroke-width="4"/>
+    </g>
+    <g id="star"><path d="M0-24Q2-3 19 0Q2 3 0 24Q-3 4-19 0Q-2-3 0-24Z" fill="#ffcf43" stroke-width="3.5"/></g>
+    <g id="shoe">
+      <path d="M-30-43l-3 22 45 8 2-28z" fill="white"/>
+      <path d="M-27-35l37 3" stroke="#3656ed"/>
+      <path d="M-39 8q-4-29 5-35c6-5 22 10 32 5l10-8q5-4 16 6l11 11c26-3 42 9 43 26v7H-39Z" fill="#ffcb38"/>
+      <path d="M37-12Q49-4 49 11M3-18l7 7m-16-1 7 7" stroke-width="3.5"/>
+      <path d="M-41 6q31 6 119 4l1 10q-15 8-119 0Z" fill="white"/>
+      <path d="M-28-10l9 2" stroke-width="5"/>
+    </g>
+  </defs>
+  <!-- Paper plane and flight path -->
+  <path d="M16 201c28 21 96-4 78-40-14-29-52 17-6 26 35 7 60-42 43-84" stroke-width="2.7" stroke-dasharray="7 9"/>
+  <g transform="rotate(9 120 85)" stroke-width="3.5">
+    <path d="M137 119 106 91 65 84 164 37Z" fill="white"/>
+    <path d="M106 91l58-54-45 62-10 16Z" fill="#8eaaff"/>
+    <path d="M119 99l-10 16 16-10" fill="#101936"/>
+  </g>
+  <use href="#star" transform="translate(410 57) rotate(10)"/>
+  <use href="#star" transform="translate(556 214) scale(.77)"/>
+  <use href="#star" transform="translate(101 319) rotate(-9) scale(.86)"/>
+  <path d="M467 98l-15-16m28 7-5-23m21 20 7-19M69 253l-18-4m20 19-14 8" stroke-width="4"/>
+  <ellipse cx="306" cy="420" rx="176" ry="9" fill="#101936" stroke="none"/>
+  <!-- Stride -->
+  <path d="M271 275q-9 64-87 52M328 268q4 64 80 86" stroke-width="23"/>
+  <use href="#shoe" transform="translate(172 365) rotate(29)"/>
+  <use href="#shoe" transform="translate(424 376) rotate(-32)"/>
+  <path d="M133 380h-23m43 14h-15m316 6h45" stroke-width="3"/>
+  <!-- Far arm and peace sign -->
+  <path d="M382 208q71 58 100-20" stroke-width="17"/>
+  <g transform="translate(484 165) rotate(15)">
+    <rect x="-25" y="22" width="50" height="16" rx="8" fill="white"/>
+    <path d="M-25 17q-16-18-5-31l6-7-9-32c-5-19 12-24 19-7l12 31L8-65c5-18 22-12 19 3l-7 36c14 1 18 10 13 20q5 18-11 29-17 9-47-6Z" fill="white"/>
+    <path d="M20-26q-17-2-15 12 1 8 17 7m11 1Q19-8 12 0q-6 12 8 13M-26-19q13-9 27 4 7 11-8 12l-6-2q10 3 9 15" stroke-width="3.5"/>
+  </g>
+  <!-- Calendar, page edges and binding -->
+  <g transform="rotate(-8 300 200)">
+    <rect x="188" y="96" width="230" height="209" rx="23" fill="#101936"/>
+    <rect x="184" y="90" width="225" height="207" rx="20" fill="#95adff"/>
+    <rect x="179" y="82" width="224" height="206" rx="19" fill="white"/>
+    <path d="M179 145v-43q0-20 20-20h184q20 0 20 20v43Z" fill="#3656ed"/>
+    <use href="#ring" x="217" y="106"/><use href="#ring" x="266" y="106"/>
+    <use href="#ring" x="316" y="106"/><use href="#ring" x="365" y="106"/>
+    <g fill="#101936" stroke="none">
+      <ellipse cx="278" cy="194" rx="8.5" ry="18"/><ellipse cx="351" cy="194" rx="8.5" ry="18"/>
+      <g fill="#ff967c"><ellipse cx="252" cy="220" rx="14" ry="8"/><ellipse cx="373" cy="220" rx="14" ry="8"/></g>
+    </g>
+    <path d="M279 225c15 33 55 33 69 0m-74 3 9-6m62 0 8 6"/>
+    <path d="M374 288q16-7 12-24 15 1 17-15" fill="#e5ebff" stroke-width="3"/>
+  </g>
+  <!-- Near arm and glove -->
+  <path d="M203 202q-52-20-71 31" stroke-width="18"/>
+  <g transform="translate(125 257) rotate(22)">
+    <path d="M-20-22c-13 7-15 26-12 39 2 11 11 14 16 10 6 13 17 11 21 5q17 6 20-17 12 3 12-10c0-12-8-22-21-26Z" fill="white"/>
+    <path d="M-16 27l-1-13M5 32V17m20-2q-5-2-6-14" stroke-width="3.5"/>
+    <rect x="-26" y="-32" width="50" height="16" rx="8" fill="white"/>
+  </g>
+</svg>

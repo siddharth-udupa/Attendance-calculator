@@ -1,6 +1,6 @@
+import { attendanceStats } from './modules/calculator.js';
 import { fetchDashboardData } from './modules/api.js';
-import { getUserId } from './modules/utils.js';
-import { Storage } from './modules/storage.js';
+import { getUserId, togglePasswordVisibility } from './modules/utils.js';
 import { isDirty, getDirtyKeys, clearAllDirty, setSyncStatus, SyncStatus } from './modules/sync.js';
 import {
     populateEditSubjects,
@@ -43,16 +43,19 @@ import { verifyTokenApi, saveSubjectsApi, saveTimetableApi, saveAttendanceLogApi
 import { initTheme } from './modules/theme.js';
 
 
-// Expose functions to global scope immediately for HTML onclicks
+// Navigation is shared with the calendar and the contextual help links.
 window.showSection = async (sectionId, navLink) => {
+    if (document.getElementById(sectionId).style.display !== 'none') {
+        window.closeSidebar();
+        return true;
+    }
     if (isDirty()) {
         const proceed = window.customConfirm ?
-            await window.customConfirm("You have unsaved changes. Navigating away will discard them.", "Unsaved Changes", "⚠️", "Edit", "Discard") :
+            await window.customConfirm("You have unsaved changes. Navigating away will discard them.", "Unsaved Changes", "warning", "Edit", "Discard") :
             confirm("You have unsaved changes. Click OK to discard, or Cancel to edit.");
 
         if (!proceed) {
-            // User chose Edit (Cancel)
-            return;
+            return false;
         }
 
         // User chose Discard
@@ -63,17 +66,21 @@ window.showSection = async (sectionId, navLink) => {
     document.querySelectorAll('.content-section').forEach(sec => sec.style.display = 'none');
     document.getElementById(sectionId).style.display = 'block';
 
-    document.querySelectorAll('.sidebar-nav a').forEach(link => link.classList.remove('active'));
-    if (navLink) navLink.classList.add('active');
+    document.querySelectorAll('.sidebar-nav a').forEach(link => {
+        link.classList.remove('active');
+        link.removeAttribute('aria-current');
+    });
+    const activeLink = navLink ?? document.querySelector(`[data-section="${sectionId}"]`);
+    activeLink?.classList.add('active');
+    activeLink?.setAttribute('aria-current', 'page');
+    document.getElementById('view-profile-link').classList.toggle('active', sectionId === 'profile-section');
+    document.querySelector('.main-content').scrollTop = 0;
 
-    const mobileHeaderTitle = document.querySelector('.mobile-header h2');
-    if (mobileHeaderTitle && navLink) {
-        mobileHeaderTitle.textContent = navLink.textContent;
-    }
-
-    if (window.innerWidth <= 900 && typeof window.closeSidebar === 'function') {
-        window.closeSidebar();
-    }
+    window.closeSidebar();
+    const heading = document.querySelector(`#${sectionId} h1`);
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    return true;
 };
 
 window.addSubjectInput = addSubjectInput;
@@ -91,19 +98,13 @@ window.renderDayAttendance = renderDayAttendance;
 window.updateAttendanceCacheNames = updateAttendanceCacheNames;
 window.toggleStartMarker = toggleStartMarker;
 
-window.openHelp = (target) => {
-    // Find the link for "How to Use" to pass it to showSection for active states
-    const helpLink = document.querySelector('a[onclick*="help-section"]');
-    window.showSection('help-section', helpLink);
-
-    setTimeout(() => {
-        const element = document.getElementById(`help-${target}`);
-        if (element) {
-            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            element.classList.add('highlight-help');
-            setTimeout(() => element.classList.remove('highlight-help'), 2000);
-        }
-    }, 100);
+window.openHelp = async (target) => {
+    if (!await window.showSection('help-section')) return;
+    const element = document.getElementById(`help-${target}`);
+    if (!element) return;
+    element.scrollIntoView({ block: 'center' });
+    element.classList.add('highlight-help');
+    setTimeout(() => element.classList.remove('highlight-help'), 2000);
 };
 
 window.logout = () => {
@@ -135,6 +136,11 @@ async function initialize(userId) {
 }
 
 function bindDashboardEvents() {
+    document.addEventListener('click', event => {
+        const shortcut = event.target.closest('[data-go]');
+        if (shortcut) window.showSection(shortcut.dataset.go + '-section');
+    });
+
     // 1. Sidebar Navigation Links
     document.querySelectorAll('.sidebar-nav a[data-section]').forEach(link => {
         link.addEventListener('click', (e) => {
@@ -169,7 +175,10 @@ function bindDashboardEvents() {
     // 5. Subjects Add Input Button
     const addSubjectInputBtn = document.getElementById('add-subject-input-btn');
     if (addSubjectInputBtn) {
-        addSubjectInputBtn.addEventListener('click', addSubjectInput);
+        addSubjectInputBtn.addEventListener('click', () => {
+            addSubjectInput();
+            document.querySelector('#subjects-list .subject-input-row:last-child input').focus();
+        });
     }
 
     // 6. Timetable Day Buttons
@@ -250,9 +259,7 @@ function bindDashboardEvents() {
     const newPasswordToggle = document.getElementById('new-password-toggle');
     if (newPasswordToggle) {
         newPasswordToggle.addEventListener('click', () => {
-            if (typeof window.togglePasswordVisibility === 'function') {
-                window.togglePasswordVisibility('new-password-input', newPasswordToggle);
-            }
+            togglePasswordVisibility('new-password-input', newPasswordToggle);
         });
     }
 
@@ -282,23 +289,6 @@ function bindDashboardEvents() {
 document.addEventListener("DOMContentLoaded", async () => {
     initTheme();
     bindDashboardEvents();
-
-    // Mobile Header Scroll Logic
-    let lastScrollTop = 0;
-    const mobileHeader = document.querySelector('.mobile-header');
-    const mainContent = document.querySelector('.main-content');
-
-    mainContent.addEventListener('scroll', () => {
-        let scrollTop = mainContent.scrollTop;
-        if (scrollTop > lastScrollTop && scrollTop > 50) {
-            // Scroll Down
-            mobileHeader.classList.add('nav-up');
-        } else {
-            // Scroll Up
-            mobileHeader.classList.remove('nav-up');
-        }
-        lastScrollTop = scrollTop <= 0 ? 0 : scrollTop;
-    }, false);
 
     const userId = getUserId();
     const token = localStorage.getItem('token');
@@ -405,89 +395,71 @@ function renderDashboardUI(data, skipSections = []) {
     }
 }
 
-function displaySubjects(subjects) {
-    const output2 = document.getElementById("output2");
-    if (!output2) return;
-    output2.innerHTML = "<h3>Subjects</h3>";
-    if (!subjects || subjects.length === 0) {
-        output2.innerHTML += "<p>No attendance details found.</p>";
+function displaySubjects(subjects = []) {
+    const output = document.getElementById('output2');
+    if (!subjects.length) {
+        output.innerHTML = `
+            <div class="section-container empty-state">
+                <h3>Start with your first subject</h3>
+                <p>Add your subjects, then build a timetable to start tracking attendance.</p>
+                <button class="primary-btn" data-go="subjects">Set up subjects</button>
+            </div>`;
         return;
     }
-    subjects.forEach(s => {
-        const div = document.createElement("div");
-        div.className = "subject-card";
-
-        const total = Number(s.total_classes) || 0;
-        const attended = Number(s.attended_classes) || 0;
-        const percentage = Number(s.attendance_percentage) || 0;
-        let bunkHtml = "";
-
-        if (total === 0) {
-            bunkHtml = `
-                <div class="subject-bunk subject-bunk-empty">
-                    <span class="subject-bunk-text">
-                        <strong>No classes held yet</strong>
-                        <span>Your safe bunk count will appear here.</span>
-                    </span>
-                </div>
-            `;
-        } else if (percentage >= 75) {
-            const bunkAvailable = Math.max(0, Math.floor(attended / 0.75 - total));
-            bunkHtml = `
-                <div class="subject-bunk subject-bunk-safe">
-                    <span class="subject-bunk-value">${bunkAvailable}</span>
-                    <span class="subject-bunk-text">
-                        <strong>${bunkAvailable === 1 ? "class" : "classes"} you can bunk</strong>
-                        <span>and stay at 75% or above</span>
-                    </span>
-                </div>
-            `;
-        } else {
-            const classesNeeded = Math.max(0, Math.ceil((0.75 * total - attended) / 0.25));
-            bunkHtml = `
-                <div class="subject-bunk subject-bunk-warning">
-                    <span class="subject-bunk-value">${classesNeeded}</span>
-                    <span class="subject-bunk-text">
-                        <strong>${classesNeeded === 1 ? "class" : "classes"} to attend</strong>
-                        <span>to reach 75% attendance</span>
-                    </span>
-                </div>
-            `;
-        }
-
-        div.innerHTML = `
-            <div class="subject-header">
-                <span class="subject-name">${s.subject_name}</span>
-                <span class="subject-percent ${percentage < 75 ? 'text-danger' : 'text-success'}">${s.attendance_percentage}%</span>
+    output.innerHTML = `
+        <section class="section-container breakdown">
+            <div class="card-heading-row">
+                <h3>Attendance by subject</h3>
+                <button class="link-text" data-go="subjects">Edit subjects</button>
             </div>
-            <div class="subject-stats">Total: ${s.total_classes} | Attended: ${s.attended_classes}</div>
-            ${bunkHtml}
-        `;
-        output2.appendChild(div);
-    });
+            <div class="subject-row column-headings">
+                <span>Subject</span><span>Attended</span><span>Attendance</span><span>75% target</span>
+            </div>
+        </section>`;
+
+    const list = output.querySelector('.breakdown');
+    for (const subject of subjects) {
+        const total = Number(subject.total_classes) || 0;
+        const attended = Number(subject.attended_classes) || 0;
+        const { percentage, classesNeeded, bunkAvailable } = attendanceStats(attended, total);
+        const count = classesNeeded || bunkAvailable;
+        const classes = count === 1 ? 'class' : 'classes';
+        let forecast = 'No classes yet';
+        if (classesNeeded) forecast = `Attend ${count} more ${classes}`;
+        else if (total) forecast = `Can miss ${count} ${classes}`;
+
+        const row = document.createElement('div');
+        row.className = 'subject-row';
+        row.innerHTML = `
+            <strong class="subject-name"></strong>
+            <span class="subject-count">${attended} / ${total}</span>
+            <div class="progress">
+                <progress max="100" value="${percentage}" aria-label="Attendance"></progress>
+                ${total ? percentage + '%' : '—'}
+            </div>
+            <span class="forecast">${forecast}</span>`;
+        row.querySelector('.subject-name').textContent = subject.subject_name;
+        if (total) row.classList.add(classesNeeded ? 'below' : 'on-track');
+        list.appendChild(row);
+    }
 }
 
 function displayOverall(overall) {
-    const output2 = document.getElementById("output2");
-    if (!output2 || !overall) return;
-
+    if (!overall) return;
     const total = Number(overall.total_classes) || 0;
     const attended = Number(overall.attended_classes) || 0;
-
-    const overallDiv = document.createElement("div");
-    overallDiv.className = "overall-card";
-    overallDiv.innerHTML = `
-        <div class="overall-main">
-            <span class="overall-label">Overall Attendance</span>
-            <span class="overall-percentage">${overall.percentage}%</span>
-            <span class="overall-meta">${attended} of ${total} classes attended</span>
+    const { percentage } = attendanceStats(attended, total);
+    const summary = document.createElement('section');
+    summary.className = 'summary';
+    summary.innerHTML = `
+        <div class="ring" style="--rate: ${percentage}%"><strong>${percentage}%</strong></div>
+        <div>
+            <h2>Overall attendance</h2>
+            <p>${attended} of ${total} classes attended</p>
+            <strong class="target">Target 75%</strong>
         </div>
-    `;
-
-    // Keep the overall summary at the top of the dashboard, above the subject cards.
-    const existingOverall = output2.querySelector(".overall-card");
-    if (existingOverall) existingOverall.remove();
-    output2.insertBefore(overallDiv, output2.firstChild);
+        <img src="images/calendar.svg" alt="">`;
+    document.getElementById('output2').prepend(summary);
 }
 
 // Sidebar toggle & helper handlers (migrated from inline HTML script)
@@ -500,13 +472,20 @@ document.addEventListener("DOMContentLoaded", () => {
     function openSidebar() {
         if (sidebar && overlay) {
             sidebar.classList.add('open');
+            openBtn.setAttribute('aria-expanded', 'true');
+            document.querySelector('.main-content').inert = true;
+            closeBtn.focus();
             overlay.classList.add('active');
         }
     }
 
     function closeSidebar() {
         if (sidebar && overlay) {
+            const wasOpen = sidebar.classList.contains('open');
             sidebar.classList.remove('open');
+            openBtn.setAttribute('aria-expanded', 'false');
+            document.querySelector('.main-content').inert = false;
+            if (wasOpen) openBtn.focus();
             overlay.classList.remove('active');
         }
     }
@@ -515,23 +494,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (closeBtn) closeBtn.addEventListener('click', closeSidebar);
     if (overlay) overlay.addEventListener('click', closeSidebar);
 
+    window.matchMedia('(max-width: 900px)').addEventListener('change', closeSidebar);
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !document.querySelector('dialog[open]') && sidebar.classList.contains('open')) closeSidebar();
+    });
+
     window.closeSidebar = closeSidebar;
     window.openSidebar = openSidebar;
 });
-
-function togglePasswordVisibility(inputId, icon) {
-    const input = document.getElementById(inputId);
-    if (input) {
-        if (input.type === "password") {
-            input.type = "text";
-            icon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="w-5 h-5 text-slate-400"><path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" /></svg>`;
-        } else {
-            input.type = "password";
-            icon.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor" class="w-5 h-5 text-slate-400"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>`;
-        }
-    }
-}
-window.togglePasswordVisibility = togglePasswordVisibility;
 
 function checkAndDisplayPendingWarning() {
     const output2 = document.getElementById("output2");
@@ -560,11 +530,11 @@ function checkAndDisplayPendingWarning() {
                     d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
             </svg>
             <div class="pending-warning-copy">
-                <strong>Pending Attendance Logs</strong>
+                <strong>Pending attendance</strong>
                 <span>You have unlogged attendance for <strong>${dayName}</strong>.</span>
             </div>
         </div>
-        <button id="resolve-pending-btn" class="bulk-btn pending-warning-action">Log Now</button>
+        <button id="resolve-pending-btn" class="bulk-btn pending-warning-action">Log now</button>
     `;
 
     // Insert banner at the very top of output2
@@ -577,8 +547,8 @@ function checkAndDisplayPendingWarning() {
             if (window.customConfirm) {
                 const proceed = await window.customConfirm(
                     `Would you like to directly open ${dayName} to fill in your pending attendance logs?`,
-                    "Pending Attendance Logs",
-                    "⚠️"
+                    "Pending attendance",
+                    "warning"
                 );
                 if (proceed && typeof window.openPendingDate === 'function') {
                     window.openPendingDate(pendingInfo.dateStr);
@@ -596,8 +566,17 @@ window.checkAndDisplayPendingWarning = checkAndDisplayPendingWarning;
 async function saveAllChanges() {
     if (!isDirty()) return;
 
+    // A saved subject may only be removed through the delete confirmation.
+    const blank = [...document.querySelectorAll('.subject-name-input')].find(input =>
+        input.dataset.id && !input.dataset.id.startsWith('temp_') && !input.value.trim());
+    if (blank) {
+        await window.customAlert('Enter a name or use the delete button to remove the subject.', 'Subject name required');
+        blank.focus();
+        return;
+    }
+
     if (window.customConfirm) {
-        const proceed = await window.customConfirm("Are you sure you want to save all changes?", "Save Changes", "save");
+        const proceed = await window.customConfirm("Save your edits to your account?", "Save changes", "save", "Cancel", "Save changes");
         if (!proceed) return;
     } else {
         if (!confirm("Are you sure you want to save all changes?")) return;
@@ -607,6 +586,7 @@ async function saveAllChanges() {
     setSyncStatus(SyncStatus.SAVING);
 
     const saveBtn = document.getElementById('global-save-btn');
+    const saveLabel = saveBtn?.innerHTML;
     if (saveBtn) {
         saveBtn.disabled = true;
         saveBtn.textContent = 'Saving...';
@@ -639,7 +619,7 @@ async function saveAllChanges() {
 
         if (saveBtn) {
             saveBtn.disabled = false;
-            saveBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 inline-block mr-2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.75V16.5M12 12l4.5 4.5M16.5 16.5l4.5-4.5M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5" /></svg> Save Changes`;
+            saveBtn.innerHTML = saveLabel;
         }
 
         // Fetch the new fresh data from the DB to ensure UI is completely up to date
@@ -650,7 +630,7 @@ async function saveAllChanges() {
         setSyncStatus(SyncStatus.ERROR, true);
         if (saveBtn) {
             saveBtn.disabled = false;
-            saveBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5 inline-block mr-2"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.75V16.5M12 12l4.5 4.5M16.5 16.5l4.5-4.5M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5" /></svg> Save Changes`;
+            saveBtn.innerHTML = saveLabel;
         }
         if (window.customAlert) {
             window.customAlert("Failed to save changes. Please try again.", "Save Failed", "error");

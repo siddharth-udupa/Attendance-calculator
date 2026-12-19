@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 455" stroke="#101936" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <defs><path id="spark" d="M0-23Q3-3 19 0Q3 4 0 23Q-2 4-19 0Q-3-3 0-23Z" fill="#ffcf43" stroke-width="3.5"/></defs>
+  <ellipse cx="291" cy="417" rx="166" ry="10" fill="#101936" stroke="none"/>
+  <use href="#spark" x="90" y="168"/><use href="#spark" x="502" y="308"/><use href="#spark" x="317" y="46"/>
+  <path d="M106 311l-28 7m44 13-17 21m26-256-19-19m43 10-6-26m279 98 23-4m-16 25 33 5"/>
+  <path d="M203 320l-21 80h32l40-80m50 0 40 80h32l-21-80" fill="#ffcf43"/>
+  <circle cx="269" cy="226" r="147" fill="#101936"/>
+  <circle cx="282" cy="226" r="147" fill="#3656ed"/>
+  <circle cx="282" cy="226" r="113" fill="white"/>
+  <circle cx="282" cy="226" r="77" fill="#3656ed"/>
+  <circle cx="282" cy="226" r="42" fill="white"/>
+  <circle cx="282" cy="226" r="11" fill="#101936"/>
+  <g transform="translate(282 226) rotate(-38)">
+    <path d="M190 0l39-41h72L261 0l40 41h-72Z" fill="#ffcf43"/>
+    <path d="M0 0h276" stroke-width="16"/><path d="M0 0h276" stroke="white" stroke-width="6"/>
+  </g>
+</svg>

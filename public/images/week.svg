@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 455" stroke="#101936" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <defs>
+    <g id="tick"><rect width="32" height="32" rx="8" fill="#ffcf43"/><path d="m8 16 7 7 11-14"/></g>
+    <path id="spark" d="M0-22Q3-3 19 0Q3 4 0 22Q-2 4-19 0Q-3-3 0-22Z" fill="#ffcf43" stroke-width="3.5"/>
+  </defs>
+  <ellipse cx="305" cy="418" rx="161" ry="9" fill="#101936" stroke="none"/>
+  <use href="#spark" x="99" y="98"/><use href="#spark" x="503" y="309"/>
+  <path d="M73 264l-26 5m36 10-15 16m451-166 20 9m-17-31 30-5"/>
+  <g transform="rotate(-11 270 218)">
+    <rect x="145" y="66" width="250" height="313" rx="24" fill="#101936"/>
+    <rect x="137" y="54" width="250" height="313" rx="23" fill="#3656ed"/>
+    <rect x="166" y="54" width="218" height="301" rx="18" fill="white"/>
+    <path d="M132 97h45m-45 45h45m-45 45h45m-45 45h45m-45 45h45m-45 45h45" stroke-width="10"/>
+    <path d="M210 105h121" stroke-width="13"/>
+    <use href="#tick" x="206" y="143"/><use href="#tick" x="206" y="206"/>
+    <rect x="206" y="269" width="32" height="32" rx="8"/>
+    <path d="M259 160h80m-80 63h70m-70 62h38" stroke-width="7"/>
+  </g>
+  <g transform="translate(418 198) rotate(31)">
+    <rect x="-29" y="-158" width="58" height="270" rx="17" fill="#ff987b"/>
+    <path d="M-29-120h58v232L0 175l-29-63Z" fill="#ffcf43"/>
+    <path d="M-29 112q14-13 29 0 14-13 29 0L0 175Z" fill="white"/>
+    <path d="M-12 148h24L0 175Z" fill="#101936"/>
+    <path d="M-29-120h58v24h-58Z" fill="#96aeff"/>
+    <path d="M12-77V87" stroke-width="4"/>
+  </g>
+</svg>

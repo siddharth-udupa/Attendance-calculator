@@ -24,7 +24,7 @@ export function initTimetable(timetable) {
         }
     });
 
-    renderPeriods();
+    switchDay(currentDay);
 }
 
 export function setAvailableSubjects(subjects) {
@@ -39,10 +39,9 @@ export function switchDay(day) {
     if (label) label.textContent = day;
 
     document.querySelectorAll('.day-btn').forEach(btn => {
-        const btnText = btn.textContent.trim().toLowerCase();
-        const dayShort = day.substring(0, 3).toLowerCase();
-        if (btnText === dayShort) btn.classList.add('active');
-        else btn.classList.remove('active');
+        const selected = btn.dataset.day === day;
+        btn.classList.toggle('active', selected);
+        btn.setAttribute('aria-pressed', selected);
     });
 
     renderPeriods();
@@ -64,44 +63,33 @@ export function renderPeriods() {
         slot.className = 'period-slot';
         slot.dataset.index = index;
 
-        const content = document.createElement('div');
+        const content = document.createElement('button');
         content.className = 'slot-content';
 
+        content.setAttribute('aria-label', `Period ${index + 1}, ${period.name || 'assign subject'}`);
+        content.dataset.label = `Period ${index + 1}`;
         if (period.name) {
             content.textContent = period.name;
             slot.dataset.id = period.id;
             slot.classList.add('filled');
         } else {
-            content.textContent = `P${index + 1}`;
+            content.textContent = '+ Assign';
         }
 
         // Remove Period Button (The '×' button)
         const removeBtn = document.createElement('button');
         removeBtn.className = 'slot-action-btn remove-btn';
         removeBtn.innerHTML = '&times;';
-        removeBtn.title = 'Remove Period';
+        removeBtn.title = `Remove period ${index + 1}`;
+        removeBtn.setAttribute('aria-label', removeBtn.title);
         removeBtn.onclick = (e) => {
             e.stopPropagation();
             deletePeriod(index);
         };
         slot.appendChild(removeBtn);
 
-        // Add Button (The '+' indicator/overlay) if empty
-        if (!period.name) {
-            const addBtn = document.createElement('button');
-            addBtn.className = 'slot-action-btn add-btn';
-            addBtn.innerHTML = '&plus;';
-            addBtn.title = 'Assign Subject';
-            slot.appendChild(addBtn);
-        }
-
+        content.onclick = () => showSubjectPicker(index);
         slot.appendChild(content);
-
-        // Click to toggle subject picker
-        slot.onclick = () => showSubjectPicker(slot, index);
-
-
-
         container.appendChild(slot);
     });
 
@@ -114,62 +102,42 @@ function deletePeriod(index) {
     onTimetableChange();
 }
 
-function showSubjectPicker(anchor, index) {
-    document.body.classList.add('timetable-editing');
-
-    // Remove any existing pickers
-    const existing = document.querySelector('.subject-picker-overlay');
-    if (existing) existing.remove();
-
-    if (availableSubjects.length === 0) {
-        alert('Please add subjects first in the Subjects section.');
+function showSubjectPicker(index) {
+    if (!availableSubjects.length) {
+        window.customAlert('Add subjects in the Subjects tab before assigning periods.', 'No subjects yet');
         return;
     }
 
-    const picker = document.createElement('div');
-    picker.className = 'subject-picker-overlay';
-
-    const list = document.createElement('div');
-    list.className = 'subject-picker-list';
-
-    const header = document.createElement('div');
-    header.className = 'picker-header';
-    header.textContent = 'Select Subject';
-    list.appendChild(header);
-
-    availableSubjects.forEach(s => {
-        const item = document.createElement('div');
+    const picker = document.createElement('dialog');
+    picker.className = 'subject-picker-list';
+    picker.setAttribute('aria-label', 'Select subject');
+    picker.innerHTML = `<h3>Subject for period ${index + 1}</h3>`;
+    for (const subject of availableSubjects) {
+        const item = document.createElement('button');
         item.className = 'picker-item';
-        item.textContent = s.subject_name;
-        item.onclick = (e) => {
-            e.stopPropagation();
-            assignSubjectToPeriod(index, s.subject_id, s.subject_name);
-            picker.remove();
-            document.body.classList.remove('timetable-editing');
+        item.textContent = subject.subject_name;
+        item.onclick = () => {
+            picker.close();
+            assignSubjectToPeriod(index, subject.subject_id, subject.subject_name);
         };
-        list.appendChild(item);
-    });
+        picker.appendChild(item);
+    }
 
-    // Close button for mobile
-    const closeBtn = document.createElement('div');
-    closeBtn.className = 'picker-item close-item';
-    closeBtn.textContent = 'Cancel';
-    closeBtn.onclick = () => {
-        picker.remove();
+    const cancel = document.createElement('button');
+    cancel.className = 'picker-item close-item';
+    cancel.textContent = 'Cancel';
+    cancel.onclick = () => picker.close();
+    picker.appendChild(cancel);
+    picker.onclick = event => {
+        if (event.target === picker) picker.close();
+    };
+    picker.onclose = () => {
         document.body.classList.remove('timetable-editing');
+        picker.remove();
     };
-    list.appendChild(closeBtn);
-
-    picker.appendChild(list);
+    document.body.classList.add('timetable-editing');
     document.body.appendChild(picker);
-
-    // Handle click outside / close
-    picker.onclick = (e) => {
-        if (e.target === picker) {
-            picker.remove();
-            document.body.classList.remove('timetable-editing');
-        }
-    };
+    picker.showModal();
 }
 
 function assignSubjectToPeriod(index, subjectId, subjectName) {

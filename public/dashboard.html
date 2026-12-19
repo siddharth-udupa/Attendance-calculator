@@ -1,97 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#4f46e5">
-    <title>Attendance Dashboard</title>
-    <link rel="icon" type="image/png" href="favicon.png">
-    <link rel="shortcut icon" type="image/png" href="favicon.png">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="tailwind.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#3656ed">
+    <title>Dashboard | Attendance Calc</title>
+    <link rel="icon" href="mark.svg">
+    <link rel="preload" href="fonts/jakarta.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
 </head>
-
-<body
-    class="dashboard-page font-sans text-slate-800 dark:text-slate-100 bg-transparent min-h-screen relative overflow-x-hidden">
-
-    <!-- Background Image & Overlay -->
-    <div class="bg-image"></div>
-    <div class="bg-overlay"></div>
-
-    <!-- Ambient glowing background shapes -->
-    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        <div
-            class="absolute -top-40 -left-40 w-96 h-96 rounded-full bg-blue-500/10 dark:bg-blue-600/15 blur-3xl animate-glow">
-        </div>
-        <div
-            class="absolute -bottom-40 -right-40 w-96 h-96 rounded-full bg-purple-500/10 dark:bg-purple-600/15 blur-3xl animate-glow">
-        </div>
-    </div>
-
-    <!-- Sync Indicator Badge -->
-    <div id="sync-indicator" class="sync-indicator synced" role="status" aria-live="polite">Synced</div>
-
-    <div class="app-layout flex w-full min-h-screen">
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar glass-sidebar flex flex-col justify-between" id="sidebar">
+<body class="dashboard-page">
+    <div class="app-layout">
+        <aside class="sidebar" id="sidebar">
             <div>
-                <!-- Sidebar Header -->
-                <div
-                    class="sidebar-header flex items-center justify-between p-6 border-b border-slate-200/80 dark:border-slate-800/80">
-                    <div class="flex items-center gap-3">
-                        <div
-                            class="w-9 h-9 rounded-xl bg-blue-600/10 border border-blue-500/20 text-blue-500 flex items-center justify-center">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75"
-                                stroke="currentColor" class="w-5 h-5">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" />
-                            </svg>
-                        </div>
-                        <h2 class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">AdCal</h2>
-                    </div>
-                    <button
-                        class="close-sidebar-btn text-slate-400 hover:text-slate-600 dark:hover:text-white transition"
-                        id="closeSidebarBtn" aria-label="Close Sidebar">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                            stroke="currentColor" class="w-6 h-6">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
+                <div class="sidebar-header">
+                    <div class="brand"><img src="mark.svg" alt="" width="38" height="38">Attendance Calc</div>
+                    <button id="closeSidebarBtn" aria-label="Close menu">×</button>
                 </div>
-
-                <!-- Profile Badge -->
-                <div
-                    class="sidebar-profile flex items-center gap-3.5 p-5 border-b border-slate-200/50 dark:border-slate-800/60">
-                    <div
-                        class="profile-avatar w-11 h-11 rounded-2xl bg-linear-to-tr from-blue-500/20 to-indigo-500/20 border border-blue-500/30 flex items-center justify-center text-blue-500 shadow-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75"
-                            stroke="currentColor" class="w-6 h-6">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                        </svg>
-                    </div>
-                    <div class="profile-info overflow-hidden">
-                        <p class="profile-name font-semibold text-sm text-slate-900 dark:text-white truncate">Student
-                        </p>
-                        <p class="profile-role text-xs text-blue-600 dark:text-blue-400 font-medium hover:underline cursor-pointer"
-                            id="view-profile-link">View Profile</p>
-                    </div>
-                </div>
-
-                <!-- Navigation List -->
-                <nav class="sidebar-nav px-3 py-4">
-                    <ul class="space-y-1">
+                <nav class="sidebar-nav">
+                    <ul>
                         <li>
-                            <a href="#"
-                                class="active flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition"
-                                data-section="dashboard-section">
+                            <a href="#dashboard-section" data-section="dashboard-section" class="active" aria-current="page">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="1.75" stroke="currentColor" class="w-5 h-5">
+                                    stroke-width="1.75" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
                                 </svg>
@@ -99,11 +30,9 @@
                             </a>
                         </li>
                         <li>
-                            <a href="#"
-                                class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition"
-                                data-section="subjects-section">
+                            <a href="#subjects-section" data-section="subjects-section">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="1.75" stroke="currentColor" class="w-5 h-5">
+                                    stroke-width="1.75" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25" />
                                 </svg>
@@ -111,11 +40,9 @@
                             </a>
                         </li>
                         <li>
-                            <a href="#"
-                                class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition"
-                                data-section="timetable-section">
+                            <a href="#timetable-section" data-section="timetable-section">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="1.75" stroke="currentColor" class="w-5 h-5">
+                                    stroke-width="1.75" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
@@ -123,11 +50,9 @@
                             </a>
                         </li>
                         <li>
-                            <a href="#"
-                                class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition"
-                                data-section="attendance-section">
+                            <a href="#attendance-section" data-section="attendance-section">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="1.75" stroke="currentColor" class="w-5 h-5">
+                                    stroke-width="1.75" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
@@ -135,141 +60,119 @@
                             </a>
                         </li>
                         <li>
-                            <a href="#"
-                                class="flex items-center gap-3 px-4 py-3 rounded-xl font-medium text-sm transition"
-                                data-section="help-section">
+                            <a href="#help-section" data-section="help-section">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="1.75" stroke="currentColor" class="w-5 h-5">
+                                    stroke-width="1.75" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round"
                                         d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
                                 </svg>
-                                How to Use
+                                Help guide
                             </a>
                         </li>
                     </ul>
                 </nav>
             </div>
 
-            <!-- Sidebar Footer -->
-            <div class="sidebar-footer p-4 border-t border-slate-200/50 dark:border-slate-800/60">
-                <div
-                    class="theme-toggle-container flex items-center justify-between px-3 py-2 text-xs font-semibold text-slate-600 dark:text-slate-400">
-                    <span>Dark Theme</span>
-                    <label class="switch">
-                        <input type="checkbox" id="theme-toggle" aria-label="Use dark theme">
-                        <span class="slider"></span>
+            <div class="sidebar-footer">
+                <button class="sidebar-profile" id="view-profile-link">
+                    <svg class="icon" aria-hidden="true"><use href="icons.svg#person"/></svg>
+                    <span><strong class="profile-name">Student</strong>View profile</span>
+                </button>
+                <div class="theme-row">Dark mode
+                    <label class="theme-switch" title="Toggle dark mode">
+                        <input type="checkbox" id="theme-toggle" aria-label="Dark mode">
+                        <svg class="icon moon" aria-hidden="true"><use href="icons.svg#moon"/></svg>
+                        <svg class="icon sun" aria-hidden="true"><use href="icons.svg#sun"/></svg>
                     </label>
                 </div>
                 <button
-                    class="logout-btn flex items-center justify-center gap-2 mt-3 w-full px-4 py-2.5 rounded-xl border border-rose-500/30 text-rose-600 dark:text-rose-400 text-xs font-semibold hover:bg-rose-500/10 transition"
+                    class="logout-btn"
                     id="logout-btn">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75"
-                        stroke="currentColor" class="w-4 h-4">
+                        stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round"
                             d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l-3 3m0 0l3 3m-3-3h12.75" />
                     </svg>
-                    Log Out
+                    Sign out
                 </button>
             </div>
         </aside>
-
-        <!-- Main Content Wrapper -->
-        <main class="main-content flex-1 p-6 md:p-8 overflow-y-auto">
-            <!-- Mobile Header Bar -->
-            <div
-                class="mobile-header flex items-center justify-between p-4 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200/60 dark:border-slate-800/60">
-                <div class="flex items-center gap-3">
-                    <button class="open-sidebar-btn text-slate-700 dark:text-white" id="openSidebarBtn"
-                        aria-label="Open Sidebar">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                            stroke="currentColor" class="w-6 h-6">
-                            <path stroke-linecap="round" stroke-linejoin="round"
-                                d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-                        </svg>
-                    </button>
-                    <h2 class="text-base font-bold tracking-tight text-slate-900 dark:text-white">Attendance Calc</h2>
-                </div>
+        <main class="main-content">
+            <div class="mobile-header">
+                <button id="openSidebarBtn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                </button>
+                <h2>Attendance Calc</h2>
             </div>
-
+            <div id="sync-indicator" class="sync-indicator synced" role="status">Synced</div>
             <!-- Dashboard Section -->
             <div id="dashboard-section" class="content-section">
-                <div class="dashboard-header">
+                <header class="dashboard-header">
                     <div>
-                        <h2>Dashboard
-                            Overview</h2>
-                        <p>Real-time stats and percentage
-                            predictors</p>
+                        <h1>Dashboard <button class="info-btn" data-help="dashboard" aria-label="Help with dashboard">?</button></h1>
+                        <p>Your attendance across all subjects.</p>
                     </div>
-                    <button type="button"
-                        class="info-btn"
-                        data-help="dashboard" title="How to use Dashboard" aria-label="How to use Dashboard">i</button>
-                </div>
-                <div class="section-container">
-                    <div id="output2" class="text-slate-600 dark:text-slate-400 text-sm">Loading attendance data...
-                    </div>
-                </div>
+                    <button class="primary-btn" data-go="attendance">Mark attendance</button>
+                </header>
+                <div id="output2">Loading attendance…</div>
             </div>
 
             <!-- Subjects Section -->
             <div id="subjects-section" class="content-section" style="display: none;">
-                <div class="dashboard-header">
+                <header class="dashboard-header">
                     <div>
-                        <h2>Subjects Management</h2>
-                        <p>Add, edit or remove enrolled subjects</p>
+                        <h1>Subjects <button class="info-btn" data-help="subjects" aria-label="Help with subjects">?</button></h1>
+                        <p>Add or rename the subjects you want to track.</p>
                     </div>
-                    <button type="button"
-                        class="info-btn"
-                        data-help="subjects" title="How to use Subjects" aria-label="How to use Subjects">i</button>
-                </div>
+                </header>
                 <div class="section-container">
                     <div class="card-heading-row">
                         <div>
-                            <h3>Manage Subjects</h3>
-                            <p class="section-hint">Add the subjects you want to track.</p>
+                            <h3>Your subjects</h3>
+                            <p class="section-hint">Save your changes before editing your timetable.</p>
                         </div>
                         <button type="button" id="add-subject-input-btn" class="add-subject-btn" title="Add Subject"
                             aria-label="Add subject">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                                stroke="currentColor" class="w-5 h-5" aria-hidden="true">
+                                stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                             </svg>
+                            Add subject
                         </button>
                     </div>
-                    <div id="subjects-list" class="space-y-3">
+                    <div id="subjects-list">
                         <!-- Subject inputs rendered by JS -->
                     </div>
-                    <div id="timetable-output" class="error-text text-sm font-medium mt-3"></div>
+                    <div id="timetable-output" class="error-text"></div>
                 </div>
             </div>
 
             <!-- Timetable Section -->
             <div id="timetable-section" class="content-section" style="display: none;">
-                <div class="dashboard-header">
+                <header class="dashboard-header">
                     <div>
-                        <h2>Weekly Timetable</h2>
-                        <p>Set up daily subject slots and periods</p>
+                        <h1>Weekly timetable <button class="info-btn" data-help="timetable" aria-label="Help with weekly timetable">?</button></h1>
+                        <p>Choose a day and assign a subject to each period.</p>
                     </div>
-                    <button type="button"
-                        class="info-btn"
-                        data-help="timetable" title="How to use Timetable" aria-label="How to use Timetable">i</button>
-                </div>
+                </header>
 
                 <div id="timetable-builder-container" class="section-container">
                     <div class="card-heading-row">
                         <div>
-                            <h3>Timetable Builder</h3>
-                            <p class="section-hint">Tap a period slot to assign a subject.</p>
+                            <h3>Class periods</h3>
+                            <p class="section-hint">Use × to remove a period.</p>
                         </div>
                         <button type="button" id="add-period-btn" class="add-subject-btn" title="Add Period"
                             aria-label="Add period">
                             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5"
-                                stroke="currentColor" class="w-5 h-5" aria-hidden="true">
+                                stroke="currentColor" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                             </svg>
+                            Add period
                         </button>
                     </div>
 
-                    <div class="day-switcher" role="tablist" aria-label="Day of the week">
+                    <div class="day-switcher" role="group" aria-label="Day of the week">
                         <button type="button" class="day-btn active" data-day="Monday">Mon</button>
                         <button type="button" class="day-btn" data-day="Tuesday">Tue</button>
                         <button type="button" class="day-btn" data-day="Wednesday">Wed</button>
@@ -288,7 +191,7 @@
                 </div>
 
                 <div id="timetable-overview-container" class="section-container">
-                    <h3>Timetable Overview</h3>
+                    <h3>Your week</h3>
                     <div id="timetable-overview-content" class="overview-list">
                         <!-- Overview summary rendered by JS -->
                     </div>
@@ -297,28 +200,25 @@
 
             <!-- Attendance Section -->
             <div id="attendance-section" class="content-section" style="display: none;">
-                <div class="dashboard-header">
+                <header class="dashboard-header">
                     <div>
-                        <h2>Attendance Logs</h2>
-                        <p>Calendar tracking and daily status marking</p>
+                        <h1>Attendance <button class="info-btn" data-help="attendance" aria-label="Help with attendance">?</button></h1>
+                        <p>Choose a date to review or mark your classes.</p>
                     </div>
-                    <button type="button"
-                        class="info-btn"
-                        data-help="attendance" title="How to use Attendance" aria-label="How to use Attendance">i</button>
-                </div>
+                </header>
                 <div class="section-container">
                     <div class="calendar-container">
                         <div class="calendar-header">
                             <button type="button" id="prevMonth" class="cal-btn" aria-label="Previous month">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="2" stroke="currentColor" class="w-4 h-4" aria-hidden="true">
+                                    stroke-width="2" stroke="currentColor" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                                 </svg>
                             </button>
                             <h3 id="monthDisplay">Month Year</h3>
                             <button type="button" id="nextMonth" class="cal-btn" aria-label="Next month">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="2" stroke="currentColor" class="w-4 h-4" aria-hidden="true">
+                                    stroke-width="2" stroke="currentColor" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                                 </svg>
                             </button>
@@ -335,38 +235,37 @@
                         <div id="calendarDays" class="calendar-days">
                             <!-- Calendar days generated by JS -->
                         </div>
+                        <div class="legend">
+                            <span><b>P</b> Pending</span><span><b>C</b> Cancelled</span>
+                            <span><b>E</b> Extra</span><span><b>S</b> Start</span>
+                        </div>
+                        <button type="button" id="toggleMarkerBtn">Set start marker here</button>
                     </div>
 
                     <div class="day-attendance-container">
                         <div class="day-attendance-header">
                             <button type="button" id="prevDay" class="cal-btn" aria-label="Previous day">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="2" stroke="currentColor" class="w-4 h-4" aria-hidden="true">
+                                    stroke-width="2" stroke="currentColor" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
                                 </svg>
                             </button>
                             <h3 id="selectedDateDisplay">Date Display</h3>
                             <button type="button" id="nextDay" class="cal-btn" aria-label="Next day">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="2" stroke="currentColor" class="w-4 h-4" aria-hidden="true">
+                                    stroke-width="2" stroke="currentColor" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
                                 </svg>
                             </button>
                         </div>
                         <div class="bulk-actions">
-                            <button type="button" class="bulk-btn btn-present-mini" id="bulk-present-btn">Mark All
-                                Present</button>
-                            <button type="button" class="bulk-btn btn-absent-mini" id="bulk-absent-btn">Mark All
-                                Absent</button>
+                            <button type="button" class="bulk-btn btn-present-mini" id="bulk-present-btn">All present</button>
+                            <button type="button" class="bulk-btn btn-absent-mini" id="bulk-absent-btn">All absent</button>
                             <button type="button" class="bulk-btn btn-cancelled-mini" id="bulk-holiday-btn">Holiday</button>
-                            <button type="button" class="bulk-btn btn-clear-mini" id="bulk-clear-btn">Clear All
-                                Today</button>
-                            <button type="button" class="bulk-btn btn-add-extra" id="add-extra-class-btn">Add Extra
-                                Class</button>
-                            <button type="button" class="bulk-btn btn-present-mini" id="toggleMarkerBtn">Set Start Marker
-                                Here</button>
+                            <button type="button" class="bulk-btn btn-clear-mini" id="bulk-clear-btn">Clear day</button>
+                            <button type="button" class="bulk-btn btn-add-extra" id="add-extra-class-btn">+ Extra class</button>
                         </div>
-                        <p class="attendance-hint">Tap a subject card to mark it Present, Absent, Cancelled, or Clear.
+                        <p class="attendance-hint">Select a class to change its status.
                         </p>
                         <div id="daySlotsWrapper" class="day-slots-wrapper">
                             <!-- Day slots generated by JS -->
@@ -377,21 +276,18 @@
 
             <!-- Profile Section -->
             <div id="profile-section" class="content-section" style="display: none;">
-                <div class="dashboard-header">
+                <header class="dashboard-header">
                     <div>
-                        <h2>User Profile</h2>
-                        <p>Account credentials and preference settings</p>
+                        <h1>My profile <button class="info-btn" data-help="profile" aria-label="Help with my profile">?</button></h1>
+                        <p>Manage your name, email and password.</p>
                     </div>
-                    <button type="button"
-                        class="info-btn"
-                        data-help="profile" title="How to use Profile" aria-label="How to use Profile">i</button>
-                </div>
+                </header>
                 <div class="section-container profile-panel">
-                    <h3>Profile Information</h3>
+                    <h3>Account details</h3>
 
                     <div class="profile-field">
-                        <label for="profile-name-input">Full Name</label>
-                        <input type="text" id="profile-name-input" placeholder="Your Name" class="glass-input">
+                        <label for="profile-name-input">Full name</label>
+                        <input type="text" id="profile-name-input" placeholder="Your Name" class="field-input">
                     </div>
 
                     <div class="profile-field">
@@ -413,132 +309,72 @@
                     </div>
 
                     <div class="profile-field">
-                        <label>Email Address</label>
+                        <label>Email address</label>
                         <div class="user-id-container">
                             <span id="profile-email-display">Loading...</span>
                         </div>
                         <div class="profile-actions">
                             <button type="button" id="open-change-email-btn"
-                                class="profile-action-btn profile-action-email">Change Email</button>
+                                class="profile-action-btn profile-action-email">Change email</button>
                             <button type="button" id="open-change-password-btn"
-                                class="profile-action-btn profile-action-password">Change Password</button>
+                                class="profile-action-btn profile-action-password">Change password</button>
                         </div>
                     </div>
 
                     <div class="profile-save-row">
-                        <button type="button" id="save-profile-btn" class="profile-save-btn">Save Profile</button>
-                        <span class="profile-save-hint">* Manual save required</span>
+                        <button type="button" id="save-profile-btn" class="profile-save-btn">Save name</button>
                     </div>
                 </div>
             </div>
 
             <!-- Help / How to Use Section -->
             <div id="help-section" class="content-section" style="display: none;">
-                <div class="dashboard-header">
-                    <h2>Help Guide</h2>
-                </div>
-                <div class="section-container">
-                    <div class="help-guide">
-                        <div class="help-intro">
-                            <h3>Simple 3-Step Setup</h3>
-                            <p>Quickly calculate and predict your attendance status.</p>
-                        </div>
-
-                        <div class="help-step">
-                            <h4>
-                                <span>1</span>
-                                Step 1: Add Your Subjects
-                            </h4>
-                            <p>Open <strong>Subjects</strong> from the menu. Type each class name and press
-                                <strong>+</strong> to add it.</p>
-                        </div>
-
-                        <div class="help-step">
-                            <h4>
-                                <span>2</span>
-                                Step 2: Build Your Timetable
-                            </h4>
-                            <p>Open <strong>Timetable</strong> and tap period slots to assign subjects for each day of
-                                the week.</p>
-                        </div>
-
-                        <div class="help-step">
-                            <h4>
-                                <span>3</span>
-                                Step 3: Mark Daily Attendance
-                            </h4>
-                            <p>Open <strong>Attendance</strong> and tap a subject card to mark it <strong
-                                    class="text-success">Present</strong>, <strong class="text-danger">Absent</strong>,
-                                cancelled, or clear.</p>
-                        </div>
-
-                        <div class="detailed-help-header">
-                            <h3>Detailed Feature Guide</h3>
-                        </div>
-
-                        <div id="help-dashboard" class="help-step">
-                            <h4>
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="1.75" stroke="currentColor" class="help-step-icon" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
-                                </svg>
-                                Dashboard
-                            </h4>
-                            <p>Displays your total attendance percentage, subject cards, and automatic predictors that
-                                show how many classes you need to maintain your target.</p>
-                        </div>
-
-                        <div id="help-subjects" class="help-step">
-                            <h4>
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="1.75" stroke="currentColor" class="help-step-icon" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18c-2.305 0-4.408.867-6 2.292m0-14.25v14.25" />
-                                </svg>
-                                Subjects
-                            </h4>
-                            <p>Add or delete subjects. Changes update dynamically across your timetable and calendar.</p>
-                        </div>
-
-                        <div id="help-timetable" class="help-step">
-                            <h4>
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="1.75" stroke="currentColor" class="help-step-icon" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                Timetable
-                            </h4>
-                            <p>Build your weekly schedule. Click <strong>+</strong> to add period slots for any day of
-                                the week.</p>
-                        </div>
-
-                        <div id="help-attendance" class="help-step">
-                            <h4>
-                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                                    stroke-width="1.75" stroke="currentColor" class="help-step-icon" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                                Attendance &amp; Markers
-                            </h4>
-                            <p>Tap calendar dates to view or edit logs. Set a Start Marker to define when logging
-                                begins, and use bulk actions for quick marking.</p>
-                        </div>
+                <header class="dashboard-header">
+                    <div>
+                        <h1>Help guide</h1>
+                        <p>Start with your subjects, then build your week and log attendance.</p>
                     </div>
+                </header>
+                <div class="section-container help-guide">
+                    <h3>Getting started</h3>
+                    <section id="help-subjects">
+                        <h4>1. Add your subjects</h4>
+                        <p>Open Subjects and choose Add subject for each class. Enter the names and save your changes. Rename a subject to keep its history. Deleting it also removes its attendance and scheduled periods.</p>
+                        <button class="link-text" data-go="subjects">Open subjects</button>
+                    </section>
+                    <section id="help-timetable">
+                        <h4>2. Build your timetable</h4>
+                        <p>Choose a weekday, select a period and pick its subject. Leave breaks empty. Add periods for longer days and save the week when you’re done.</p>
+                        <button class="link-text" data-go="timetable">Open timetable</button>
+                    </section>
+                    <section id="help-attendance">
+                        <h4>3. Start tracking attendance</h4>
+                        <p>Select your first day of classes on the calendar and choose Set start marker here. You can only log attendance from that date onwards.</p>
+                        <p>Select a class to mark it present, absent or cancelled. Clear resets a class to pending. Use Holiday to cancel all scheduled classes, or Extra class for a session outside your timetable. Save your changes before leaving.</p>
+                        <button class="link-text" data-go="attendance">Open attendance</button>
+                    </section>
+                    <section id="help-dashboard">
+                        <h4>Understanding the 75% target</h4>
+                        <p>The dashboard shows how many classes you can miss while staying at or above 75%, or how many consecutive classes you need to attend to get there. Cancelled and pending classes don’t count.</p>
+                        <button class="link-text" data-go="dashboard">Open dashboard</button>
+                    </section>
+                    <section id="help-profile">
+                        <h4>Managing your account</h4>
+                        <p>Open your profile to edit your name, copy your user ID or change your email. A password change requires a code sent to your current email address.</p>
+                        <button class="link-text" data-go="profile">Open profile</button>
+                    </section>
                 </div>
             </div>
 
             <!-- Global Floating Save Button -->
-            <button type="button" id="global-save-btn" class="global-save-btn flex items-center justify-center"
+            <button type="button" id="global-save-btn" class="global-save-btn"
                 style="display: none;">
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                    stroke="currentColor" class="w-5 h-5 inline-block mr-2">
+                    stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round"
                         d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
                 </svg>
-                Save Changes
+                Save changes
             </button>
         </main>
     </div>
@@ -548,122 +384,104 @@
     <script src="custom-alert.js"></script>
     <script type="module" src="dashboard.js"></script>
 
-    <!-- Change Email Modal -->
-    <div id="changeEmailModal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true"
-        aria-labelledby="change-email-title">
-        <div class="custom-modal">
-            <span class="modal-icon modal-icon-email">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75"
-                    stroke="currentColor" class="w-8 h-8" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
-                </svg>
-            </span>
-            <h3 id="change-email-title" class="modal-title">Change Email ID</h3>
-            <div class="modal-field">
-                <label for="new-email-input" class="modal-label">New Email ID</label>
-                <input type="email" id="new-email-input" class="modal-input" placeholder="Enter new email"
-                    autocomplete="email">
-            </div>
+    <!-- Change email Modal -->
+    <dialog id="changeEmailModal" class="custom-modal" aria-labelledby="change-email-title">
+        <span class="modal-icon modal-icon-email">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75"
+                stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+            </svg>
+        </span>
+        <h3 id="change-email-title" class="modal-title">Change email</h3>
+        <div class="modal-field">
+            <label for="new-email-input" class="modal-label">New email</label>
+            <input type="email" id="new-email-input" class="modal-input" placeholder="Enter new email"
+                autocomplete="email">
+        </div>
+        <div class="modal-buttons">
+            <button type="button" id="cancel-change-email-btn" class="modal-btn modal-btn-secondary">Cancel</button>
+            <button type="button" id="confirm-change-email-btn" class="modal-btn modal-btn-primary">Update email</button>
+        </div>
+    </dialog>
+
+    <!-- Change password Modal -->
+    <dialog id="changePasswordModal" class="custom-modal" aria-labelledby="change-password-title">
+        <span class="modal-icon modal-icon-warning">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75"
+                stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+            </svg>
+        </span>
+        <h3 id="change-password-title" class="modal-title">Change password</h3>
+
+        <div id="password-step-1">
+            <p class="modal-help-text">We’ll send a verification code to your current email address.</p>
             <div class="modal-buttons">
-                <button type="button" id="cancel-change-email-btn" class="modal-btn modal-btn-secondary">Cancel</button>
-                <button type="button" id="confirm-change-email-btn" class="modal-btn modal-btn-primary">Update
-                    Email</button>
+                <button type="button" id="cancel-change-password-btn"
+                    class="modal-btn modal-btn-secondary">Cancel</button>
+                <button type="button" class="modal-btn modal-btn-primary" id="btn-request-otp">Send code</button>
             </div>
         </div>
-    </div>
 
-    <!-- Change Password Modal -->
-    <div id="changePasswordModal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true"
-        aria-labelledby="change-password-title">
-        <div class="custom-modal">
-            <span class="modal-icon modal-icon-warning">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75"
-                    stroke="currentColor" class="w-8 h-8" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round"
-                        d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
-                </svg>
-            </span>
-            <h3 id="change-password-title" class="modal-title">Change Password</h3>
+        <div id="password-step-2" style="display: none;">
+            <p class="modal-success-text">Check your email for a six-digit code.</p>
+            <div class="modal-field">
+                <label for="password-otp-input" class="modal-label">Verification code</label>
+                <input type="text" id="password-otp-input" class="modal-input modal-otp-input"
+                    placeholder="6-digit" maxlength="6" inputmode="numeric" pattern="[0-9]*"
+                    autocomplete="one-time-code">
+            </div>
 
-            <div id="password-step-1">
-                <p class="modal-help-text">We will send a One-Time Password (OTP) to your registered email address to
-                    verify your identity.</p>
-                <div class="modal-buttons">
-                    <button type="button" id="cancel-change-password-btn"
-                        class="modal-btn modal-btn-secondary">Cancel</button>
-                    <button type="button" class="modal-btn modal-btn-primary" id="btn-request-otp">Send OTP</button>
+            <div class="modal-field">
+                <label for="new-password-input" class="modal-label">
+                    New password
+                    <span class="modal-label-note">(6 characters minimum)</span>
+                </label>
+                <div class="modal-password-wrapper">
+                    <input type="password" id="new-password-input" class="modal-input"
+                        placeholder="Enter new password" autocomplete="new-password">
+                    <button type="button" id="new-password-toggle" class="modal-password-toggle"
+                        aria-label="Show password">
+                        <svg class="icon" aria-hidden="true"><use href="icons.svg#eye"/></svg>
+                    </button>
                 </div>
             </div>
 
-            <div id="password-step-2" style="display: none;">
-                <p class="modal-success-text">OTP sent! Please check your inbox.</p>
-                <div class="modal-field">
-                    <label for="password-otp-input" class="modal-label">Enter OTP</label>
-                    <input type="text" id="password-otp-input" class="modal-input modal-otp-input"
-                        placeholder="6-digit" maxlength="6" inputmode="numeric" pattern="[0-9]*"
-                        autocomplete="one-time-code">
-                </div>
-
-                <div class="modal-field">
-                    <label for="new-password-input" class="modal-label">
-                        New Password
-                        <span class="modal-label-note">(6 characters minimum)</span>
-                    </label>
-                    <div class="modal-password-wrapper">
-                        <input type="password" id="new-password-input" class="modal-input"
-                            placeholder="Enter new password" autocomplete="new-password">
-                        <button type="button" id="new-password-toggle" class="modal-password-toggle"
-                            aria-label="Show password">
-                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75"
-                                stroke="currentColor" class="w-5 h-5" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                                <path stroke-linecap="round" stroke-linejoin="round"
-                                    d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                <div class="modal-buttons">
-                    <button type="button" id="cancel-change-password-step2-btn"
-                        class="modal-btn modal-btn-secondary">Cancel</button>
-                    <button type="button" class="modal-btn modal-btn-primary" id="btn-confirm-password">Confirm
-                        Change</button>
-                </div>
+            <div class="modal-buttons">
+                <button type="button" id="cancel-change-password-step2-btn"
+                    class="modal-btn modal-btn-secondary">Cancel</button>
+                <button type="button" class="modal-btn modal-btn-primary" id="btn-confirm-password">Change password</button>
             </div>
         </div>
-    </div>
+    </dialog>
 
     <!-- Extra Class Modal -->
-    <div id="extraClassModal" class="modal-backdrop" style="display:none;" role="dialog" aria-modal="true"
-        aria-labelledby="extra-class-title">
-        <div class="custom-modal">
-            <span class="modal-icon modal-icon-success">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                    stroke="currentColor" class="w-8 h-8" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                </svg>
-            </span>
-            <h3 id="extra-class-title" class="modal-title">Add Extra Class</h3>
-            <div class="modal-field">
-                <label for="extra-subject-select" class="modal-label">Subject</label>
-                <select id="extra-subject-select" class="modal-select"></select>
-            </div>
-            <div class="modal-field">
-                <label for="extra-status-select" class="modal-label">Status</label>
-                <select id="extra-status-select" class="modal-select">
-                    <option value="present">Present</option>
-                    <option value="absent">Absent</option>
-                </select>
-            </div>
-            <div class="modal-buttons">
-                <button type="button" id="cancel-extra-class-btn" class="modal-btn modal-btn-secondary">Cancel</button>
-                <button type="button" id="confirm-extra-class-btn" class="modal-btn modal-btn-primary">Save</button>
-            </div>
+    <dialog id="extraClassModal" class="custom-modal" aria-labelledby="extra-class-title">
+        <span class="modal-icon modal-icon-success">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+        </span>
+        <h3 id="extra-class-title" class="modal-title">Add extra class</h3>
+        <div class="modal-field">
+            <label for="extra-subject-select" class="modal-label">Subject</label>
+            <select id="extra-subject-select" class="modal-select"></select>
         </div>
-    </div>
+        <div class="modal-field">
+            <label for="extra-status-select" class="modal-label">Status</label>
+            <select id="extra-status-select" class="modal-select">
+                <option value="present">Present</option>
+                <option value="absent">Absent</option>
+            </select>
+        </div>
+        <div class="modal-buttons">
+            <button type="button" id="cancel-extra-class-btn" class="modal-btn modal-btn-secondary">Cancel</button>
+            <button type="button" id="confirm-extra-class-btn" class="modal-btn modal-btn-primary">Save</button>
+        </div>
+    </dialog>
 </body>
 
 </html>

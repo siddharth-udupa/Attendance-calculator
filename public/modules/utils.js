@@ -3,6 +3,7 @@ export function showToast(message) {
     if (!toast) {
         toast = document.createElement('div');
         toast.className = 'copy-toast';
+        toast.setAttribute('role', 'status');
         document.body.appendChild(toast);
     }
 
@@ -32,4 +33,13 @@ export function getUserId() {
     const userId = urlParams.get('userId');
     if (userId) return userId;
     return localStorage.getItem('userId');
+}
+
+
+export function togglePasswordVisibility(inputId, button) {
+    const field = document.getElementById(inputId);
+    const show = field.type === 'password';
+    field.type = show ? 'text' : 'password';
+    button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    button.querySelector('use').setAttribute('href', show ? 'icons.svg#eye-off' : 'icons.svg#eye');
 }

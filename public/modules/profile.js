@@ -1,5 +1,5 @@
 import { updateProfileApi, requestPasswordOTPApi, changePasswordWithOTPApi } from './api.js';
-import { getUserId, showToast } from './utils.js';
+import { getUserId, showToast, togglePasswordVisibility } from './utils.js';
 
 export async function saveProfile() {
     const userId = getUserId();
@@ -81,20 +81,13 @@ export function openChangeEmailModal() {
     if (!modal || !input) return;
 
     input.value = '';
-    modal.style.display = 'flex';
-    setTimeout(() => {
-        modal.classList.add('active');
-        input.focus();
-    }, 10);
+    modal.showModal();
 }
 
 export function closeChangeEmailModal() {
     const modal = document.getElementById('changeEmailModal');
     if (!modal) return;
-    modal.classList.remove('active');
-    setTimeout(() => {
-        modal.style.display = 'none';
-    }, 300);
+    modal.close();
 }
 
 export async function confirmChangeEmail(btn) {
@@ -138,7 +131,7 @@ export async function confirmChangeEmail(btn) {
     } finally {
         if (btn) {
             btn.disabled = false;
-            btn.textContent = "Update Email";
+            btn.textContent = "Update email";
         }
     }
 }
@@ -162,21 +155,17 @@ export function openChangePasswordModal() {
     document.getElementById('password-step-1').style.display = 'block';
     document.getElementById('password-step-2').style.display = 'none';
     document.getElementById('password-otp-input').value = '';
-    document.getElementById('new-password-input').value = '';
+    const password = document.getElementById('new-password-input');
+    password.value = '';
+    if (password.type === 'text') togglePasswordVisibility(password.id, document.getElementById('new-password-toggle'));
 
-    modal.style.display = 'flex';
-    setTimeout(() => {
-        modal.classList.add('active');
-    }, 10);
+    modal.showModal();
 }
 
 export function closeChangePasswordModal() {
     const modal = document.getElementById('changePasswordModal');
     if (!modal) return;
-    modal.classList.remove('active');
-    setTimeout(() => {
-        modal.style.display = 'none';
-    }, 300);
+    modal.close();
 }
 
 export async function requestPasswordOTP(btn) {
@@ -193,9 +182,10 @@ export async function requestPasswordOTP(btn) {
         document.getElementById('password-otp-input').focus();
     } catch (err) {
         await window.customAlert(err.message || "Failed to send OTP", "Error", "error");
+    } finally {
         if (btn) {
             btn.disabled = false;
-            btn.textContent = "Send OTP";
+            btn.textContent = "Send code";
         }
     }
 }
@@ -226,9 +216,10 @@ export async function confirmChangePassword(btn) {
         closeChangePasswordModal();
     } catch (err) {
         await window.customAlert(err.message || "Failed to change password", "Error", "error");
+    } finally {
         if (btn) {
             btn.disabled = false;
-            btn.textContent = "Confirm Change";
+            btn.textContent = "Change password";
         }
     }
 }
