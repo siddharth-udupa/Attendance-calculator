@@ -534,3 +534,15 @@ progress::-moz-progress-bar { background: var(--bar); border-radius: 10px; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+.semester-row { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; margin-top: 20px; }
+.semester-row > div:first-child { flex: 1 1 260px; }
+.semester-row p { color: var(--muted); margin-top: 6px; font-size: 14px; }
+#semester-reminder { background: var(--wash); border-radius: 16px; padding: 20px; margin: 0 0 22px; }
+.semester-actions { display: flex; gap: 10px; }
+.reset-options { margin: 16px 0; }
+.reset-options label { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-weight: 700; cursor: pointer; }
+.reset-options input { margin: 3px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--danger); }
+.reset-options small { display: block; font-weight: 500; color: var(--muted); }
+.reset-options label:has(:disabled), #confirm-reset:disabled { cursor: not-allowed; }
+#confirm-reset:disabled { opacity: .5; }

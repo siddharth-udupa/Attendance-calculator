@@ -114,6 +114,17 @@
                     </div>
                     <button class="primary-btn" data-go="attendance">Mark attendance</button>
                 </header>
+                <aside id="semester-reminder" class="semester-row" hidden>
+                    <div>
+                        <h3>Starting a new semester?</h3>
+                        <p>It’s been <span id="inactive-days"></span> days since your last attendance record.
+                            Choose what to clear now or reset later from My profile.</p>
+                    </div>
+                    <div class="semester-actions">
+                        <button type="button" id="snooze-reset" class="profile-action-btn">Not now</button>
+                        <button type="button" data-reset class="primary-btn">Reset</button>
+                    </div>
+                </aside>
                 <div id="output2">Loading attendance…</div>
             </div>
 
@@ -325,6 +336,13 @@
                         <button type="button" id="save-profile-btn" class="profile-save-btn">Save name</button>
                     </div>
                 </div>
+                <section class="section-container profile-panel semester-row">
+                    <div>
+                        <h3>Semester data</h3>
+                        <p>Choose which records to clear for a fresh start.</p>
+                    </div>
+                    <button type="button" class="profile-action-btn text-danger" data-reset>Reset semester</button>
+                </section>
             </div>
 
             <!-- Help / How to Use Section -->
@@ -360,7 +378,7 @@
                     </section>
                     <section id="help-profile">
                         <h4>Managing your account</h4>
-                        <p>Open your profile to edit your name, copy your user ID or change your email. A password change requires a code sent to your current email address.</p>
+                        <p>Choose Reset semester in My profile to clear selected semester data. Open your profile to edit your name, copy your user ID or change your email. A password change requires a code sent to your current email address.</p>
                         <button class="link-text" data-go="profile">Open profile</button>
                     </section>
                 </div>
@@ -380,6 +398,26 @@
     </div>
 
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <dialog id="semester-reset" class="custom-modal" aria-labelledby="reset-title" aria-describedby="reset-warning">
+        <h3 id="reset-title" class="modal-title">Reset semester data?</h3>
+        <p id="reset-warning" class="modal-help-text">Only checked items will be permanently deleted. This can’t be undone. Your account stays active.</p>
+        <div class="reset-options">
+            <label><input type="checkbox" name="subjects">
+                <span>Subjects<small>Also clears your timetable and attendance.</small></span></label>
+            <label><input type="checkbox" name="timetable">
+                <span>Timetable<small>Also clears all attendance, including extra classes.</small></span></label>
+            <label><input type="checkbox" name="attendance">
+                <span>Attendance<small>All class records and attendance totals.</small></span></label>
+            <label><input type="checkbox" name="startMarker">
+                <span>Start marker<small>Set a new first day before marking attendance again.</small></span></label>
+        </div>
+        <p id="reset-error" class="text-danger" role="alert"></p>
+        <div class="modal-buttons">
+            <button type="button" id="cancel-reset" class="modal-btn modal-btn-secondary">Cancel</button>
+            <button type="button" id="confirm-reset" class="modal-btn modal-btn-danger" disabled>Delete selected</button>
+        </div>
+    </dialog>
 
     <script src="custom-alert.js"></script>
     <script type="module" src="dashboard.js"></script>

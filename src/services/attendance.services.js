@@ -1,19 +1,25 @@
 import { db } from "../db/db.js"
-import { sql, eq, inArray } from "drizzle-orm";
-import { timetable, attendanceLogs } from "../db/schema.js";
+import { sql, eq, inArray, max } from "drizzle-orm";
+import { users, subjects, timetable, attendanceLogs, attendanceSummary } from "../db/schema.js";
+import { validReset } from "../../public/modules/reset-options.js";
 import { getUserById } from "./users.services.js";
 
 export async function getDashboardData(userId) {
-  const [stats, tt, userResults] = await Promise.all([
+  const [stats, tt, userResults, [activity]] = await Promise.all([
     getSubjectStatsInternal(userId),
     getTimetableInternal(userId),
-    getUserById(userId)
+    getUserById(userId),
+    db.select({ lastAttendanceDate: max(attendanceLogs.date) })
+      .from(attendanceLogs).where(eq(attendanceLogs.userId, userId))
   ]);
 
-  const user = userResults?.[0] || null;
+  const account = userResults[0];
+  const user = account ? {
+    id: account.id, name: account.name, email: account.email, startMarker: account.startMarker
+  } : null;
   const overall = calculateOverall(stats);
 
-  return { subjects: stats, overall, timetable: tt, user };
+  return { subjects: stats, overall, timetable: tt, user, lastAttendanceDate: activity.lastAttendanceDate };
 }
 
 function calculateOverall(subjects) {
@@ -198,4 +204,49 @@ export async function saveAttendanceLogsService(userId, logs) {
       }
     }
   });
+}
+
+export async function resetSemesterService(userId, options) {
+  if (!validReset(options)) {
+    throw Object.assign(new Error("Select data to reset and include all dependent records."), { status: 400 });
+  }
+
+  await db.transaction(async tx => {
+    // Block new parent rows for this account until the reset commits.
+    await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for("update");
+    // Foreign keys reference IDs alone. Lock parents before checking for
+    // inconsistent links so a cascade can never delete another user's rows.
+    if (options.subjects) {
+      await tx.select({ id: subjects.id }).from(subjects).where(eq(subjects.userId, userId)).for("update");
+    }
+    if (options.timetable) {
+      await tx.select({ id: timetable.id }).from(timetable).where(eq(timetable.userId, userId)).for("update");
+    }
+
+    if (options.attendance) {
+      await tx.delete(attendanceLogs).where(eq(attendanceLogs.userId, userId));
+      await tx.delete(attendanceSummary).where(eq(attendanceSummary.userId, userId));
+    }
+    if (options.timetable) {
+      await ensureNoChildren(tx, attendanceLogs, attendanceLogs.timetableId, timetable, userId);
+      await tx.delete(timetable).where(eq(timetable.userId, userId));
+    }
+    if (options.subjects) {
+      for (const child of [timetable, attendanceLogs, attendanceSummary]) {
+        await ensureNoChildren(tx, child, child.subjectId, subjects, userId);
+      }
+      await tx.delete(subjects).where(eq(subjects.userId, userId));
+    }
+    if (options.startMarker) {
+      await tx.update(users).set({ startMarker: null }).where(eq(users.id, userId));
+    }
+  });
+}
+
+async function ensureNoChildren(tx, child, foreignKey, parent, userId) {
+  const [remaining] = await tx.select({ id: child.id }).from(child)
+    .innerJoin(parent, eq(foreignKey, parent.id)).where(eq(parent.userId, userId)).limit(1);
+  if (remaining) {
+    throw Object.assign(new Error("Related records prevented the reset. No changes were made."), { status: 409 });
+  }
 }

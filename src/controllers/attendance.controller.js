@@ -1,4 +1,4 @@
-import { getDashboardData, saveTimetableService, getMonthlyLogs, saveAttendanceLogsService } from "../services/attendance.services.js";
+import { resetSemesterService, getDashboardData, saveTimetableService, getMonthlyLogs, saveAttendanceLogsService } from "../services/attendance.services.js";
 import { logger } from "../utils/logger.js";
 
 export async function getAttendance(req, res, next) {
@@ -56,4 +56,9 @@ export async function saveAttendanceLogs(req, res, next) {
   } catch (err) {
     next(err);
   }
+}
+
+export async function resetSemester(req, res) {
+  await resetSemesterService(req.user.id, req.body);
+  res.sendStatus(204);
 }

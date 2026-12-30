@@ -1,3 +1,4 @@
+import { initSemesterReset, updateSemesterReminder } from './modules/semester-reset.js';
 import { attendanceStats } from './modules/calculator.js';
 import { fetchDashboardData } from './modules/api.js';
 import { getUserId, togglePasswordVisibility } from './modules/utils.js';
@@ -289,6 +290,7 @@ function bindDashboardEvents() {
 document.addEventListener("DOMContentLoaded", async () => {
     initTheme();
     bindDashboardEvents();
+    initSemesterReset();
 
     const userId = getUserId();
     const token = localStorage.getItem('token');
@@ -316,6 +318,7 @@ async function loadDashboardData(userId, showLoading = false) {
 
     try {
         const data = await fetchDashboardData();
+        updateSemesterReminder(data);
 
         // We don't skip background data update anymore since saves are manual.
         // The optimistic UI logic already skips rendering sections currently being edited.

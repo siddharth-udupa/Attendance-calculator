@@ -101,3 +101,14 @@ export async function changePasswordWithOTPApi(otp, newPassword) {
     if (!res.ok) throw new Error(data.message || 'Failed to change password');
     return data;
 }
+
+export async function resetSemesterApi(options) {
+    const response = await authenticatedFetch('/attendance/reset', {
+        method: 'POST',
+        body: JSON.stringify(options)
+    });
+    if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.message || 'Reset failed. Please try again.');
+    }
+}
